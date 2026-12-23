@@ -41,6 +41,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     libraries.sort();
 
     // layer 3: semantics — DT_NEEDED libraries (interpreter filtered), toolchain
+    // goblin's elf.libraries is the DT_NEEDED list. ld-linux-x86-64.so.2 is a
+    // genuine NEEDED entry here — readelf -d confirms 6, not 5. The LuaJIT
+    // reference (Zig feature extractor) omits it — L-016.
+    let interp = elf.interpreter.unwrap_or("");
     let mut libraries: Vec<String> = elf.libraries.iter()
         .filter(|s| **s != interp)
         .map(|s| s.to_string())
