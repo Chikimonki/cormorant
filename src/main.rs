@@ -33,6 +33,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let section_count = elf.section_headers.len();
     let interp = elf.interpreter.unwrap_or("");
+    let interp_base = interp.rsplit('/').next().unwrap_or(interp);
+    let mut libraries: Vec<String> = elf.libraries.iter()
+        .filter(|s| **s != interp && **s != interp_base)
+        .map(|s| s.to_string())
+        .collect();
+    libraries.sort();
 
     // layer 3: semantics — DT_NEEDED libraries (interpreter filtered), toolchain
     let mut libraries: Vec<String> = elf.libraries.iter()
